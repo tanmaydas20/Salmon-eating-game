@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SALMON EATING GAME</title>
+    
+    <link rel="icon" type="image/gif" href="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHA0ejRuY2xubzF0bTBnODR2bmtwNmxuMHFidjQxeGZpMDNhOXZmZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W4PRN662rnjFbsNcSD/giphy.gif">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 55%, #FF99AC 100%);
+            --theme-primary: #FF1493;
+            --theme-secondary: #FF69B4;
+            --theme-accent: #00FFFF;
+            --theme-border: #FF0055;
+            --theme-dark-shadow: #C71585;
+            --modal-bg: #FFF0F5;
+            --text-color: #4A0E4E;
+        }
+
+        [data-theme="cyber"] {
+            --bg-gradient: linear-gradient(135deg, #1A1A40 0%, #3B1C4A 50%, #1F4068 100%);
+            --theme-primary: #00FFCC;
+            --theme-secondary: #00CC99;
+            --theme-accent: #FF00FF;
+            --theme-border: #00FFFF;
+            --theme-dark-shadow: #003333;
+            --modal-bg: #1A2634;
+            --text-color: #00FFCC;
+        }
+
+        [data-theme="sunset"] {
+            --bg-gradient: linear-gradient(135deg, #FFA07A 0%, #FF6B6B 50%, #DA70D6 100%);
+            --theme-primary: #FF4500;
+            --theme-secondary: #FFA07A;
+            --theme-accent: #FF69B4;
+            --theme-border: #FF4500;
+            --theme-dark-shadow: #8B0000;
+            --modal-bg: #FFF7ED;
+            --text-color: #5C1D05;
+        }
+
+        [data-theme="matrix"] {
+            --bg-gradient: linear-gradient(135deg, #3CB371 0%, #2E8B57 50%, #006400 100%);
+            --theme-primary: #00FF7F;
+            --theme-secondary: #3CB371;
+            --theme-accent: #ADFF2F;
+            --theme-border: #228B22;
+            --theme-dark-shadow: #003300;
+            --modal-bg: #ECFDF5;
+            --text-color: #004D25;
+        }
+
+        html, body {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-gradient);
+            font-family: 'Comic Sans MS', 'Bubblegum Sans', 'Chalkboard SE', cursive, sans-serif;
+            position: relative;
+            transition: background 0.4s ease;
+        }
+
+        #game-viewport {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 520px;
+            height: 100%;
+            max-height: 840px;
+            position: relative;
+            padding: 10px;
+        }
+
+        #exit-btn-outside {
+            position: absolute;
+            left: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 22px;
+            background: linear-gradient(135deg, #FF4B2B 0%, #FF416C 100%);
+            border: 3px solid #FFF;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #C9184A, 0 6px 12px rgba(255,65,108,0.3);
+            width: 44px;
+            height: 44px;
+            z-index: 99999;
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+
+        #exit-btn-outside:active {
+            transform: translateY(calc(-50% + 3px));
+            box-shadow: 0 1px 0 #C9184A;
+        }
+
+        .side-controls-panel {
+            position: absolute;
+            right: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 99999;
+        }
+
+        .control-btn {
+            font-size: 20px;
+            background: #FFF;
+            border: 3px solid #FF69B4;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #FF1493, 0 6px 10px rgba(255,105,180,0.3);
+            width: 44px;
+            height: 44px;
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+
+        .control-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #FF1493;
+        }
+
+        #main-game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            width: calc(100% - 96px);
+            height: 100%;
+            max-height: 820px;
+            padding: 10px 12px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(15px);
+            border-radius: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), inset 0 0 25px rgba(255,255,255,0.9);
+            border: 6px solid #FFF;
+        }
+
+        @media (max-width: 400px) {
+            #game-viewport { max-width: 100%; padding: 4px; }
+            #main-game-wrapper { width: calc(100% - 84px); padding: 8px; border-radius: 25px; }
+            #exit-btn-outside { width: 38px; height: 38px; font-size: 18px; left: 0px; }
+            .side-controls-panel { right: 0px; gap: 6px; }
+            .side-controls-panel .control-btn { width: 38px; height: 38px; font-size: 18px; }
+        }
+
+        #game-title {
+            font-size: clamp(14px, 3.8vw, 18px);
+            color: #FF1493;
+            background: #FFF;
+            padding: 6px 12px;
+            border-radius: 25px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.08);
+            letter-spacing: 0.5px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 900;
+            border: 3px dashed #FF69B4;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+            animation: bounceTitle 1.8s infinite ease-in-out;
+        }
+
+        @keyframes bounceTitle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .title-logo-img {
+            width: clamp(20px, 4.5vw, 26px);
+            height: clamp(20px, 4.5vw, 26px);
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #FF69B4;
+        }
+
+        #score-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 4px;
+        }
+
+        .stats-row { display: flex; gap: 8px; width: 100%; justify-content: center; }
+
+        #score-board, #goal-board {
+            font-size: clamp(13px, 3.5vw, 16px);
+            color: #FFF;
+            background: #FF69B4;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 2px solid #FFF;
+            text-align: center;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            font-weight: 900;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.2);
+        }
+
+        #goal-board { background: #BA55D3; }
+
+        #timer-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.7);
+            border: 2px solid #FFF;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        #timer-bar {
+            height: 100%;
+            width: 100%;
+            background: #00E676;
+            will-change: width, background-color;
+            border-radius: 4px;
+        }
+
+        #game-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            flex: 1;
+        }
+
+        #combo-popup {
+            position: absolute;
+            top: -18px;
+            background: #FFD700;
+            color: #B22222;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 2px 10px;
+            border-radius: 15px;
+            border: 2px solid #FFF;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 10;
+            animation: pulseCombo 0.4s infinite alternate ease-in-out;
+        }
+        @keyframes pulseCombo {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.12); }
+        }
+
+        .choti-img {
+            width: clamp(100px, 28vw, 150px);
+            height: clamp(100px, 28vw, 150px);
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid #FFF;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.4);
+            z-index: 2;
+            cursor: pointer;
+            transition: transform 0.06s ease;
+        }
+        .choti-img:active { transform: scale(0.85) rotate(-10deg); }
+
+        .action-buttons-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        #item-container {
+            background: radial-gradient(circle, #FFFFFF 50%, #FFF0F5 100%);
+            border: 6px solid #FFF;
+            border-radius: 28px;
+            padding: 6px;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15), 0 10px 20px rgba(255,105,180,0.4);
+            width: clamp(95px, 26vw, 120px);
+            height: clamp(95px, 26vw, 120px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.06s ease, box-shadow 0.06s ease;
+        }
+
+        #item { 
+            font-size: clamp(45px, 13vw, 65px); 
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform;
+            animation: superBounce 1s infinite ease-in-out;
+        }
+
+        @keyframes superBounce {
+            0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+            50% { transform: translateY(-5px) scale(1.1) rotate(5deg); }
+        }
+
+        #item-container:active { 
+            transform: scale(0.85) translateY(3px); 
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+
+        #remove-btn {
+            display: flex;
+            font-size: clamp(22px, 7vw, 30px);
+            background: linear-gradient(135deg, #FF4B2B 0%, #FF416C 100%);
+            color: #FFF;
+            border: 6px solid #FFF;
+            border-radius: 28px;
+            width: clamp(65px, 18vw, 80px);
+            height: clamp(65px, 18vw, 80px);
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 0 #C9184A, 0 10px 20px rgba(255,65,108,0.4);
+            cursor: pointer;
+            transition: transform 0.06s ease, box-shadow 0.06s ease;
+        }
+
+        #remove-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #C9184A;
+        }
+
+        .eating { transform: scale(1.2) rotate(10deg) !important; filter: drop-shadow(0 0 15px #FFD700); }
+
+        .poop {
+            position: absolute;
+            font-size: 45px; 
+            top: 10px;
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: fallAndFade 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fallAndFade {
+            0% { transform: translate(0px, 0px) scale(0.3) rotate(0deg); opacity: 1; }
+            35% { transform: translate(0px, -15px) scale(1.2) rotate(-20deg); opacity: 1; }
+            100% { transform: translate(0px, 200px) scale(0.8) rotate(50deg); opacity: 0; }
+        }
+
+        .float-text {
+            position: absolute;
+            font-size: 24px;
+            font-weight: 900;
+            color: #FFD700;
+            text-shadow: 2px 2px 0px #000, 0 0 10px #FF4500;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 0.55s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.7); opacity: 1; }
+            100% { transform: translateY(-55px) scale(1.3); opacity: 0; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            padding: 12px;
+        }
+
+        .modal-box {
+            background: var(--modal-bg);
+            border: 6px solid #FFF;
+            border-radius: 28px;
+            padding: 18px;
+            width: 100%;
+            max-width: 340px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            color: var(--text-color);
+        }
+
+        .modal-title {
+            color: var(--theme-primary);
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 10px;
+            border-bottom: 3px dashed var(--theme-secondary);
+            padding-bottom: 6px;
+            font-weight: 900;
+        }
+
+        .setting-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+        .setting-row label { font-weight: 900; font-size: 13px; color: var(--theme-primary); }
+
+        .color-theme-grid { display: flex; gap: 8px; justify-content: space-between; margin-top: 2px; }
+        .color-bubble {
+            width: 34px; height: 34px; border-radius: 50%; border: 3px solid #FFF; cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .color-bubble.active-theme { transform: scale(1.15); border-color: #00E676; }
+
+        .slider-container { display: flex; align-items: center; gap: 10px; }
+        .slider-container input[type="range"] {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 12px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 8px; border: 2px solid #FFF;
+        }
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
+            border-radius: 50%; background: var(--theme-primary); border: 3px solid #FFF; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .val-indicator { font-weight: 900; color: var(--theme-primary); min-width: 35px; font-size: 13px; }
+
+        .menu-btn {
+            background: #FFF; color: #333; border: 3px solid var(--theme-secondary);
+            border-radius: 16px; padding: 8px; font-weight: 900; text-align: center;
+            cursor: pointer; margin-bottom: 6px; box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            font-size: 13px; transition: transform 0.08s;
+        }
+        .menu-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.1); }
+
+        .close-btn {
+            background: var(--theme-primary); color: white; border: 3px solid #FFF;
+            border-radius: 16px; padding: 8px; font-weight: 900; text-align: center;
+            margin-top: 10px; cursor: pointer; box-shadow: 0 4px 0 var(--theme-dark-shadow);
+            font-size: 14px; transition: transform 0.08s;
+        }
+        .close-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--theme-dark-shadow); }
+
+        .profile-section { margin-top: 10px; padding-top: 8px; border-top: 3px dashed var(--theme-secondary); display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+        .profile-badge { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .avatar-display { font-size: 20px; background: #FFF; border: 2px solid var(--theme-secondary); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+        .username-display { font-weight: 900; color: var(--theme-primary); font-size: 13px; }
+
+        .leaderboard-list { max-height: 150px; overflow-y: auto; margin-bottom: 8px; padding: 0; list-style: none; }
+        .leaderboard-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 2px dashed rgba(0,0,0,0.1); font-size: 12px; font-weight: bold; }
+        .leaderboard-item.highlight { background: rgba(255,235,59,0.7); border-radius: 10px; font-weight: 900; }
+
+        .avatar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+        .avatar-option { font-size: 26px; text-align: center; cursor: pointer; padding: 6px; border: 3px solid transparent; border-radius: 14px; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.1); transition: transform 0.1s; }
+        .avatar-option.selected { border-color: var(--theme-primary); background: rgba(255,255,255,0.95); transform: scale(1.05); }
+
+        .captcha-box { background: #FFF; color: #333; border: 3px solid var(--theme-secondary); border-radius: 12px; padding: 6px; text-align: center; font-weight: 900; letter-spacing: 5px; font-size: 16px; margin-bottom: 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+
+        .modal-box input[type="text"], .modal-box input[type="password"], .modal-box textarea { width: 100%; padding: 8px; border: 3px solid var(--theme-secondary); border-radius: 12px; margin-bottom: 6px; font-family: 'Comic Sans MS', cursive, sans-serif; font-size: 13px; font-weight: bold; outline: none; background: #FFF; }
+
+        #intro-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #FF758C 0%, #FF7EB3 50%, #6EE7B7 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000000; text-align: center; padding: 16px;
+        }
+        
+        .intro-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 6px solid #FFF;
+            border-radius: 35px;
+            padding: 20px 16px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .intro-mascot {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #FF69B4;
+            box-shadow: 0 6px 15px rgba(255,105,180,0.4);
+            margin-bottom: 10px;
+            animation: bounceMascot 2s infinite ease-in-out;
+        }
+
+        @keyframes bounceMascot {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .intro-title-pink { color: #FF1493; font-size: clamp(20px, 5.5vw, 26px); margin: 0; letter-spacing: 0.5px; text-shadow: 1px 1px 0px #FFE4E1; font-weight: 900; }
+        .intro-subtitle-blue { color: #00B4D8; font-size: clamp(14px, 4vw, 17px); margin: 4px 0 12px 0; text-shadow: 1px 1px 0px #CAF0F8; font-weight: 900; }
+        
+        .mode-select-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .intro-play-box {
+            border: 4px solid #FFF; 
+            padding: 10px; 
+            cursor: pointer; 
+            background: linear-gradient(135deg, #00C853 0%, #69F0AE 100%);
+            border-radius: 20px; 
+            box-shadow: 0 5px 0 #007E33, 0 8px 15px rgba(0,200,83,0.35); 
+            width: 100%;
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+        .intro-play-box.hard { 
+            background: linear-gradient(135deg, #FF1744 0%, #FF8A80 100%); 
+            box-shadow: 0 5px 0 #C51162, 0 8px 15px rgba(255,23,68,0.35); 
+        }
+
+        .intro-play-box:active { transform: translateY(3px); box-shadow: 0 1px 0 transparent; }
+        .intro-play-text { color: #FFFFFF; font-size: 16px; font-weight: 900; margin: 0; text-shadow: 1px 1px 0px rgba(0,0,0,0.2); letter-spacing: 0.5px; }
+
+        #custom-alert-modal { z-index: 2000000; }
+        #custom-alert-modal .modal-box { text-align: center; border-color: var(--theme-primary); }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+    <!-- Hidden Iframe Trick for Google Password Manager -->
+    <iframe name="dummyframe" id="dummyframe" style="display: none;"></iframe>
+
+    <!-- Master Game Viewport Container -->
+    <div id="game-viewport">
+
+        <!-- Exit Button Outside on the Left Side -->
+        <div id="exit-btn-outside" title="Exit Game">&#10060;</div>
+
+        <!-- Vertical Control Panel Outside on the Right Side -->
+        <div class="side-controls-panel">
+            <div id="settings-btn" class="control-btn" title="Settings">&#9881;&#65039;</div>
+            <div id="help-btn" class="control-btn" title="Help">&#10068;</div>
+            <div id="bug-btn" class="control-btn" title="Update Report">&#128172;</div>
+            <div id="credit-btn-outside" class="control-btn" title="View Credit">&#128100;</div>
+        </div>
+
+        <div id="intro-screen">
+            <div class="intro-card">
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHA0ejRuY2xubzF0bTBnODR2bmtwNmxuMHFidjQxeGZpMDNhOXZmZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W4PRN662rnjFbsNcSD/giphy.gif" class="intro-mascot" alt="Choti Mascot">
+                <h1 class="intro-title-pink">SALMON EATING GAME</h1>
+                <h2 class="intro-subtitle-blue">Yummy Food & Fun Adventure!</h2>
+                
+                <div class="mode-select-grid">
+                    <div class="intro-play-box" id="intro-play-btn">
+                        <p class="intro-play-text">PLAY NORMAL</p>
+                    </div>
+                    <div class="intro-play-box hard" id="intro-hard-btn">
+                        <p class="intro-play-text">HARD SPEED</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="main-game-wrapper">
+            <div id="game-title">
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHA0ejRuY2xubzF0bTBnODR2bmtwNmxuMHFidjQxeGZpMDNhOXZmZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W4PRN662rnjFbsNcSD/giphy.gif" class="title-logo-img" alt="Logo">
+                SALMON EATING GAME
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHA0ejRuY2xubzF0bTBnODR2bmtwNmxuMHFidjQxeGZpMDNhOXZmZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W4PRN662rnjFbsNcSD/giphy.gif" class="title-logo-img" alt="Logo">
+            </div>
+
+            <div id="score-container">
+                <div class="stats-row">
+                    <div id="score-board">SCORE: <span id="scoreVal">0</span></div>
+                    <div id="goal-board" style="display:none;">GOAL: <span id="goalVal">50</span> Pts</div>
+                </div>
+                <div id="timer-container">
+                    <div id="timer-bar"></div>
+                </div>
+            </div>
+
+            <div id="game-layout">
+                <div id="game-container" style="position:relative; display:flex; flex-direction:column; align-items:center;">
+                    <div id="combo-popup">COMBO x1!</div>
+                    <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHA0ejRuY2xubzF0bTBnODR2bmtwNmxuMHFidjQxeGZpMDNhOXZmZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/W4PRN662rnjFbsNcSD/giphy.gif" class="choti-img" id="choti" title="Tickle Choti!">
+                </div>
+                
+                <div class="action-buttons-wrapper">
+                    <div id="item-container" title="Feed Food">
+                        <div id="item">&#127843;</div>
+                    </div>
+                    <div id="remove-btn" title="Throw Trash">&#10060;</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="custom-alert-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title" id="alert-title">NOTICE</div>
+            <p id="alert-message" style="font-weight: 900; font-size: 14px; margin: 10px 0; line-height: 1.4; color: var(--text-color);"></p>
+            <div class="close-btn" id="alert-ok-btn">TRY AGAIN!</div>
+        </div>
+    </div>
+
+    <!-- Credit Info Modal -->
+    <div id="credit-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">GAME CREDITS</div>
+            <p style="font-weight: 900; font-size: 14px; line-height: 1.5; margin: 10px 0; text-align: center;">
+                ✨ Developed & Created By ✨<br><br>
+                <span style="font-size: 18px; color: var(--theme-primary);">Tanmay Das</span>
+            </p>
+            <div class="close-btn" data-close="credit-modal">Awesome!</div>
+        </div>
+    </div>
+
+    <!-- Bug Report Modal -->
+    <div id="bug-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">UPDATE LOG</div>
+            <p style="font-weight: 900; font-size: 12px; line-height: 1.4; margin-bottom: 8px;">
+                "Direct restart on loss keeping you in your game mode, with exact score reset to 0!"
+            </p>
+            <div style="border-top: 2px dashed rgba(0,0,0,0.15); padding-top: 6px; margin-top: 6px;">
+                <label style="font-weight: 900; font-size: 12px; color: var(--theme-primary); display: block; margin-bottom: 4px;">Found an Issue? Send Feedback:</label>
+                <textarea id="bug-report-text" rows="2" placeholder="Write feedback..." style="resize: none;"></textarea>
+                <div class="menu-btn" style="background: var(--theme-primary); color: white; margin-bottom: 4px;" id="submit-bug-btn">Submit Feedback</div>
+            </div>
+            <div class="close-btn" data-close="bug-modal">Close</div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">HOW TO PLAY</div>
+            <p style="font-weight: 900; font-size: 12px; line-height: 1.4; margin: 6px 0; text-align: left;">
+                • <b>Feed Button:</b> Tap instantly when yummy salmon/food appears!<br><br>
+                • <b>Trash Button:</b> Tap quickly to discard bad items!<br><br>
+                • <b>Combo Multiplier:</b> Score fast to build combos and earn bonus points!<br><br>
+                • <b>Tickle Choti:</b> Tap Choti directly for secret sounds!
+            </p>
+            <div class="close-btn" data-close="help-modal">Got it!</div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">SETTINGS</div>
+            
+            <div class="setting-row">
+                <label>1. Pick Party Theme</label>
+                <div class="color-theme-grid">
+                    <div class="color-bubble active-theme" style="background: #FF69B4;" id="theme-default"></div>
+                    <div class="color-bubble" style="background: #1A1A40;" id="theme-cyber"></div>
+                    <div class="color-bubble" style="background: #FFA07A;" id="theme-sunset"></div>
+                    <div class="color-bubble" style="background: #3CB371;" id="theme-matrix"></div>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <label>2. Sound Effect Volume</label>
+                <div class="slider-container">
+                    <input type="range" id="sfx-slider" min="0" max="100" step="10" value="100" oninput="updateSFXVolume(this.value)">
+                    <span id="sfx-val" class="val-indicator">100%</span>
+                </div>
+            </div>
+
+            <div class="menu-btn" id="open-global-btn">3. Global Leaderboard</div>
+            <div class="menu-btn" id="open-my-btn">4. My Highest Score</div>
+
+            <div class="profile-section">
+                <div class="profile-badge" id="profile-trigger-badge">
+                    <div class="avatar-display" id="settings-avatar-icon">&#128100;</div>
+                    <div class="username-display" id="settings-username-text">Log In / Register</div>
+                </div>
+                <span>Profile</span>
+            </div>
+
+            <div class="close-btn" data-close="settings-modal">Close</div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modals -->
+    <div id="global-lb-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">GLOBAL RANKINGS</div>
+            <ul class="leaderboard-list" id="global-lb-list"></ul>
+            <div class="close-btn" data-close="global-lb-modal">Close</div>
+        </div>
+    </div>
+
+    <div id="my-lb-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">MY HIGHEST SCORE</div>
+            <ul class="leaderboard-list" id="my-lb-list"></ul>
+            <div class="close-btn" data-close="my-lb-modal">Close</div>
+        </div>
+    </div>
+
+    <!-- Profile Setup Modal configured for Google Password Manager Autofill/Save -->
+    <div id="profile-setup-modal" class="modal-overlay">
+        <div class="modal-box">
+            <form id="profile-form" action="/fake-login-success" target="dummyframe" method="POST">
+                <div class="modal-title">PLAYER PROFILE ID</div>
+                
+                <label style="font-weight: 900; font-size: 12px; color: var(--theme-primary); display: block; margin-bottom: 4px;">Your Username:</label>
+                <input type="text" id="username-input" name="username" autocomplete="username" placeholder="Enter player name..." required>
+                
+                <label style="font-weight: 900; font-size: 12px; color: var(--theme-primary); display: block; margin-bottom: 4px;">Security Password:</label>
+                <input type="password" id="password-input" name="password" autocomplete="current-password" placeholder="Enter password..." required>
+
+                <label style="font-weight: 900; font-size: 12px; color: var(--theme-primary); display: block; margin-bottom: 4px;">Human Check:</label>
+                <div class="captcha-box" id="captcha-display">ABCD1</div>
+                <input type="text" id="captcha-input" autocomplete="off" placeholder="Type characters..." required>
+                
+                <button type="submit" class="menu-btn" style="background: var(--theme-primary); color: white; margin-top: 6px; width: 100%; border: none;">Save Profile ID</button>
+                <div class="close-btn" data-close="profile-setup-modal" type="button" style="margin-top:4px;">Cancel</div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profile-edit-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">EDIT PROFILE PIC</div>
+            <div class="avatar-grid">
+                <div class="avatar-option" data-avatar="&#128526;">&#128526;</div>
+                <div class="avatar-option" data-avatar="&#128049;">&#128049;</div>
+                <div class="avatar-option" data-avatar="&#128047;">&#128047;</div>
+                <div class="avatar-option" data-avatar="&#128056;">&#128056;</div>
+                <div class="avatar-option" data-avatar="&#128102;">&#128102;</div>
+                <div class="avatar-option" data-avatar="&#128522;">&#128522;</div>
+            </div>
+            <div class="menu-btn" style="background: #FF3366; color: white; margin-top: 10px;" onclick="logOutUser()">Log Out / Remove ID</div>
+            <div class="close-btn" data-close="profile-edit-modal">Done</div>
+        </div>
+    </div>
+
+    <script>
+        try {
+            const firebaseConfig = {
+                apiKey: "AIzaSyAnbkpvnJ892VoHOM1qlfjdathwua3P5Xk",
+                authDomain: "choti-eating-game.firebaseapp.com",
+                databaseURL: "https://choti-eating-game-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "choti-eating-game",
+                storageBucket: "choti-eating-game.firebasestorage.app",
+                messagingSenderId: "1082628162329",
+                appId: "1:1082628162329:web:1109ca7ee038471b673b88",
+                measurementId: "G-SK1141P9Q9"
+            };
+            firebase.initializeApp(firebaseConfig);
+        } catch(e) {}
+        const db = (typeof firebase !== 'undefined' && firebase.database) ? firebase.database() : null;
+
+        let score = 0;
+        let targetGoal = 50;
+        let sfxVolumeScale = 1.0; 
+        let isProcessingItem = false; 
+        let alertCallback = null;
+        let isGamePlaying = false;
+        
+        let gameMode = 'normal';
+        let maxTime = 2500;
+        let timeLeft = maxTime;
+        let timerInterval;
+
+        let comboCount = 0;
+        let comboTimer = null;
+        const comboPopup = document.getElementById('combo-popup');
+
+        const foodList = ["🍣","🐟","🍤","🍥","🍱","🍙","🍘","🍢","🍜","🍚","🍛","🍕","🍔","🍟","🌭","🌮","🌯","🍿","🍦","🍩","🍪","🎂","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🍒","🍑","🍍"];
+        const badList = ["⌚","⏰","🎈","🎉","🎁","👑","👟","👠","💄","💍","📱","💻","🖥️","⌨️","📷","📹","🔍","💡","🔦","🏮","📔","📕","📖","📚","💰","💴","💵","💳","✉️","📦","✏️","✒️","🔒","🔑","🔨","💣","🚗","🚕","🚲"];
+        const allItems = [...foodList, ...badList];
+
+        let userProfile = { registered: false, username: "", password: "", avatar: "👤", highestScore: 0, theme: "default" };
+
+        const choti = document.getElementById('choti');
+        const itemDisplay = document.getElementById('item');
+        const scoreDisplay = document.getElementById('scoreVal');
+        const goalValDisplay = document.getElementById('goalVal');
+        const goalBoard = document.getElementById('goal-board');
+        const timerBar = document.getElementById('timer-bar');
+        const timerContainer = document.getElementById('timer-container');
+
+        let audioCtx = null;
+        let activeCaptcha = "";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromLocalStorage();
+            generateCaptchaChallenge();
+            nextItem();
+            setupUnifiedInputListeners();
+        });
+
+        choti.addEventListener('click', () => {
+            playSound('tickle');
+            choti.style.transform = "scale(1.3) rotate(15deg)";
+            setTimeout(() => { choti.style.transform = "scale(1) rotate(0deg)"; }, 150);
+        });
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            if (gameMode === 'normal' || !isGamePlaying) return;
+            
+            maxTime = 2200;
+            timeLeft = maxTime;
+            let intervalTime = 40;
+            
+            timerInterval = setInterval(() => {
+                if(!isGamePlaying) return;
+                timeLeft -= intervalTime;
+                let percent = (timeLeft / maxTime) * 100;
+                timerBar.style.width = percent + '%';
+                
+                if(percent > 50) timerBar.style.backgroundColor = '#00E676';
+                else if(percent > 25) timerBar.style.backgroundColor = '#FFEB3B';
+                else timerBar.style.backgroundColor = '#FF3366';
+
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    triggerGameOverSequence("Time ran out in Hard Speed Mode!");
+                }
+            }, intervalTime);
+        }
+
+        function startGame(mode) {
+            gameMode = mode;
+            isGamePlaying = true;
+            isProcessingItem = false;
+            comboCount = 0;
+            score = 0;
+            scoreDisplay.innerText = 0;
+            document.getElementById('intro-screen').style.display = 'none';
+            
+            if (gameMode === 'hard') {
+                targetGoal = 50;
+                goalValDisplay.innerText = targetGoal;
+                goalBoard.style.display = 'block';
+                timerContainer.style.display = 'block';
+                resetTimer();
+            } else {
+                goalBoard.style.display = 'none';
+                timerContainer.style.display = 'none';
+            }
+        }
+
+        function exitGame() {
+            isGamePlaying = false;
+            clearInterval(timerInterval);
+            comboPopup.style.display = 'none';
+            document.getElementById('intro-screen').style.display = 'flex';
+        }
+
+        function handleFoodSelection() {
+            if (!isGamePlaying || isProcessingItem) return;
+            isProcessingItem = true; 
+
+            if (foodList.includes(itemDisplay.innerText.trim())) {
+                processSuccess('eat');
+            } else {
+                triggerGameOverSequence("Oops! You fed Choti wrong food!");
+            }
+        }
+
+        function handleTrashSelection() {
+            if (!isGamePlaying || isProcessingItem) return;
+            isProcessingItem = true; 
+
+            if (badList.includes(itemDisplay.innerText.trim())) {
+                processSuccess('trash');
+            } else {
+                triggerGameOverSequence("Oh no! You threw away yummy salmon!");
+            }
+        }
+
+        function processSuccess(type) {
+            comboCount++;
+            let multiplier = Math.min(Math.floor(comboCount / 3) + 1, 5);
+            let basePts = 1;
+            let pointsGained = basePts * multiplier;
+            score += pointsGained;
+            scoreDisplay.innerText = score;
+
+            if (comboCount >= 3) {
+                comboPopup.innerText = `COMBO x${multiplier}!`;
+                comboPopup.style.display = 'block';
+                clearTimeout(comboTimer);
+                comboTimer = setTimeout(() => { comboPopup.style.display = 'none'; comboCount = 0; }, 2000);
+            }
+            
+            showFloatingText(`+${pointsGained}`, type === 'eat' ? '#00E676' : '#FF9800');
+            
+            if (gameMode === 'hard' && score >= targetGoal) {
+                triggerVictorySequence();
+                return;
+            }
+
+            if (type === 'eat') {
+                choti.classList.add('eating'); 
+                playSound('eat');
+                createPoop();
+            } else {
+                playSound('trash');
+            }
+
+            setTimeout(() => {
+                choti.classList.remove('eating'); 
+                nextItem();
+                resetTimer();
+                isProcessingItem = false; 
+            }, 80);
+        }
+
+        function nextItem() {
+            itemDisplay.innerText = allItems[Math.floor(Math.random() * allItems.length)];
+        }
+
+        function triggerVictorySequence() {
+            isGamePlaying = false;
+            clearInterval(timerInterval);
+            playSound('eat');
+
+            if (userProfile.registered) {
+                let currentBest = Number(userProfile.highestScore) || 0;
+                if (score > currentBest) {
+                    userProfile.highestScore = score;
+                    saveStateToLocalStorage();
+                    uploadNewHighScore(userProfile.username, userProfile.avatar, userProfile.highestScore);
+                }
+            }
+
+            showCustomAlert(`AMAZING VICTORY!\nGoal of ${targetGoal} reached!\nFinal Score: ${score}`, "YOU WIN!", () => {
+                startGame(gameMode);
+            });
+        }
+
+        function triggerGameOverSequence(alertMessage) {
+            isGamePlaying = false;
+            clearInterval(timerInterval);
+            comboPopup.style.display = 'none';
+
+            if (userProfile.registered) {
+                let currentBest = Number(userProfile.highestScore) || 0;
+                if (score > currentBest) {
+                    userProfile.highestScore = score;
+                    saveStateToLocalStorage();
+                    uploadNewHighScore(userProfile.username, userProfile.avatar, userProfile.highestScore);
+                }
+            }
+            
+            showCustomAlert(alertMessage + "\nFinal Score: " + score + "\nScore reset to 0!", "GAME OVER!", () => {
+                startGame(gameMode);
+            });
+        }
+
+        function createPoop() {
+            const poop = document.createElement('div');
+            poop.className = 'poop'; poop.innerText = '💩';
+            document.getElementById('game-container').appendChild(poop);
+            setTimeout(() => poop.remove(), 500);
+        }
+
+        function showFloatingText(text, color) {
+            const floater = document.createElement('div');
+            floater.className = 'float-text';
+            floater.innerText = text;
+            floater.style.color = color;
+            document.getElementById('item-container').appendChild(floater);
+            setTimeout(() => floater.remove(), 550);
+        }
+
+        function bindTargetAction(id, callback) {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', (e) => { e.preventDefault(); callback(e); });
+        }
+
+        function setupUnifiedInputListeners() {
+            bindTargetAction('item-container', handleFoodSelection);
+            bindTargetAction('remove-btn', handleTrashSelection);
+            bindTargetAction('intro-play-btn', () => startGame('normal'));
+            bindTargetAction('intro-hard-btn', () => startGame('hard'));
+            bindTargetAction('exit-btn-outside', exitGame);
+            bindTargetAction('credit-btn-outside', () => openModal('credit-modal'));
+            bindTargetAction('settings-btn', () => openModal('settings-modal'));
+            bindTargetAction('help-btn', () => openModal('help-modal'));
+            bindTargetAction('bug-btn', () => openModal('bug-modal'));
+            bindTargetAction('open-global-btn', () => openModal('global-lb-modal'));
+            bindTargetAction('open-my-btn', () => openModal('my-lb-modal'));
+            bindTargetAction('profile-trigger-badge', openProfileTrigger);
+            bindTargetAction('submit-bug-btn', submitBugReportToFirebase);
+
+            bindTargetAction('alert-ok-btn', () => {
+                closeModal('custom-alert-modal');
+                if (alertCallback) { let cb = alertCallback; alertCallback = null; cb(); }
+            });
+
+            ['default', 'cyber', 'sunset', 'matrix'].forEach(theme => {
+                bindTargetAction('theme-' + theme, () => setTheme(theme));
+            });
+
+            document.querySelectorAll('.close-btn').forEach(btn => {
+                const target = btn.getAttribute('data-close');
+                if (target) btn.addEventListener('click', () => closeModal(target));
+            });
+
+            document.querySelectorAll('.avatar-option').forEach(opt => {
+                opt.addEventListener('click', () => selectAvatarOption(opt, opt.getAttribute('data-avatar')));
+            });
+
+            // Form submit listener utilizing the hidden iframe submission logic to trigger Google Password Manager
+            document.getElementById('profile-form').addEventListener('submit', function(e) {
+                const user = document.getElementById('username-input').value.trim();
+                const pass = document.getElementById('password-input').value.trim();
+                const cap = document.getElementById('captcha-input').value.trim();
+
+                if (cap.toUpperCase() !== activeCaptcha) {
+                    e.preventDefault(); 
+                    generateCaptchaChallenge();
+                    return showCustomAlert("Captcha Verification Failed!", "WARNING");
+                }
+
+                userProfile.registered = true;
+                userProfile.username = user;
+                userProfile.password = pass;
+                if (!userProfile.avatar) userProfile.avatar = "😎";
+                if (userProfile.highestScore === undefined || isNaN(userProfile.highestScore)) userProfile.highestScore = 0;
+
+                saveStateToLocalStorage();
+                updateProfileUIDisplays();
+                
+                setTimeout(() => {
+                    closeModal('profile-setup-modal');
+                    uploadNewHighScore(userProfile.username, userProfile.avatar, userProfile.highestScore);
+                    showCustomAlert("Profile saved! Google Password Manager should now prompt you.", "SUCCESS");
+                }, 200);
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.repeat || !isGamePlaying) return;
+                if (e.key === 'ArrowLeft' || e.key === 'a') handleFoodSelection();
+                if (e.key === 'ArrowRight' || e.key === 'd') handleTrashSelection();
+            });
+        }
+
+        function loadStateFromLocalStorage() {
+            let saved = localStorage.getItem('salmon_eating_user');
+            if (saved) {
+                try { 
+                    userProfile = JSON.parse(saved); 
+                    if (userProfile.highestScore === undefined || isNaN(userProfile.highestScore)) {
+                        userProfile.highestScore = 0;
+                    }
+                } catch(e){}
+            }
+            updateProfileUIDisplays();
+            if (userProfile.theme) setTheme(userProfile.theme);
+        }
+
+        function saveStateToLocalStorage() { 
+            if (userProfile.highestScore === undefined || isNaN(userProfile.highestScore)) {
+                userProfile.highestScore = 0;
+            }
+            localStorage.setItem('salmon_eating_user', JSON.stringify(userProfile)); 
+        }
+
+        function updateProfileUIDisplays() {
+            if (userProfile.registered) {
+                document.getElementById('settings-avatar-icon').innerText = userProfile.avatar || "👤";
+                document.getElementById('settings-username-text').innerText = userProfile.username;
+            } else {
+                document.getElementById('settings-avatar-icon').innerText = "👤";
+                document.getElementById('settings-username-text').innerText = "Log In / Register";
+            }
+        }
+
+        function setTheme(themeName) {
+            if (themeName === 'default') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', themeName);
+            
+            userProfile.theme = themeName;
+            saveStateToLocalStorage();
+
+            document.querySelectorAll('.color-bubble').forEach(b => b.classList.remove('active-theme'));
+            const activeIndex = ['default', 'cyber', 'sunset', 'matrix'].indexOf(themeName);
+            const bubbles = document.querySelectorAll('.color-bubble');
+            if (bubbles[activeIndex]) bubbles[activeIndex].classList.add('active-theme');
+        }
+
+        function openProfileTrigger() {
+            if (!userProfile.registered) {
+                generateCaptchaChallenge();
+                openModal('profile-setup-modal');
+            } else {
+                openModal('profile-edit-modal');
+            }
+        }
+
+        function logOutUser() {
+            userProfile.registered = false;
+            userProfile.username = "";
+            userProfile.password = "";
+            saveStateToLocalStorage();
+            updateProfileUIDisplays();
+            closeModal('profile-edit-modal');
+            showCustomAlert("Logged out successfully.", "NOTICE");
+        }
+
+        function selectAvatarOption(el, av) {
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            userProfile.avatar = av;
+            saveStateToLocalStorage();
+            updateProfileUIDisplays();
+            uploadNewHighScore(userProfile.username, userProfile.avatar, userProfile.highestScore);
+        }
+
+        function renderGlobalLeaderboard() {
+            const container = document.getElementById('global-lb-list');
+            container.innerHTML = "<li class='leaderboard-item'>Syncing Rankings...</li>";
+            if(!db) return container.innerHTML = `<li class='leaderboard-item' style='color:#ff4d4d;'>Offline Mode Active. Check Firebase Database Rules.</li>`;
+
+            db.ref("leaderboard").once("value").then((snapshot) => {
+                let data = snapshot.val();
+                let scores = [];
+                if (data) for (let id in data) scores.push(data[id]);
+                scores.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+                
+                if(scores.length === 0) return container.innerHTML = "<li class='leaderboard-item'>No scores yet!</li>";
+                container.innerHTML = "";
+                
+                scores.slice(0, 10).forEach((entry, idx) => {
+                    const isMe = userProfile.registered && entry.username === userProfile.username ? "highlight" : "";
+                    container.innerHTML += `<li class="leaderboard-item ${isMe}"><span>#${idx + 1}</span><span>${entry.avatar || '👤'} ${entry.username}</span><span>${Number(entry.score) || 0} Pts</span></li>`;
+                });
+            }).catch(() => {
+                container.innerHTML = "<li class='leaderboard-item' style='color:#ff4d4d;'>Failed to load leaderboard. Check your database connection/rules.</li>";
+            });
+        }
+
+        function renderMyLeaderboard() {
+            const container = document.getElementById('my-lb-list');
+            if(!userProfile.registered) return container.innerHTML = `<li class='leaderboard-item'>Log in to view your score!</li>`;
+            let myScore = Number(userProfile.highestScore) || 0;
+            container.innerHTML = `<li class="leaderboard-item highlight"><span>Your High Score:</span><span>${userProfile.avatar || '👤'} ${userProfile.username}</span><span>${myScore} Pts</span></li>`;
+        }
+
+        function uploadNewHighScore(username, avatar, newScore) {
+            if (!userProfile.registered || !db || !username) return;
+            const safeKey = username.replace(/[^a-zA-Z0-9]/g, "_");
+            const cleanScore = Number(newScore) || 0;
+            
+            db.ref("leaderboard/" + safeKey).once("value").then((snapshot) => {
+                let exist = snapshot.val();
+                let existingScore = (exist && !isNaN(exist.score)) ? Number(exist.score) : 0;
+                let scoreToSet = Math.max(existingScore, cleanScore);
+                
+                db.ref("leaderboard/" + safeKey).update({ 
+                    username: username, 
+                    avatar: avatar || "👤", 
+                    score: scoreToSet 
+                });
+                db.ref("users/" + safeKey).update({ 
+                    username: username, 
+                    avatar: avatar || "👤", 
+                    score: scoreToSet 
+                });
+            });
+        }
+
+        function submitBugReportToFirebase() {
+            const txt = document.getElementById('bug-report-text').value.trim();
+            if (!txt) return showCustomAlert("Please type feedback!", "WARNING");
+            if(!db) return showCustomAlert("Database offline.", "ERROR");
+
+            db.ref("reported_bugs").push({
+                player: userProfile.registered ? userProfile.username : "Anonymous",
+                message: txt, timestamp: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                showCustomAlert("Feedback submitted successfully!", "THANK YOU");
+                document.getElementById('bug-report-text').value = ""; 
+                closeModal('bug-modal');
+            });
+        }
+
+        function playSound(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+
+                if (type === 'eat') {
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.06);
+                    gain.gain.setValueAtTime(0.15 * sfxVolumeScale, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'trash') {
+                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.12 * sfxVolumeScale, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.06);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+                } else if (type === 'tickle') {
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.07);
+                    gain.gain.setValueAtTime(0.12 * sfxVolumeScale, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.07);
+                }
+            } catch(e){}
+        }
+
+        function updateSFXVolume(val) { document.getElementById('sfx-val').innerText = val + "%"; sfxVolumeScale = val / 100; }
+
+        function generateCaptchaChallenge() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let res = "";
+            for (let i = 0; i < 5; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+            activeCaptcha = res; document.getElementById('captcha-display').innerText = activeCaptcha;
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            if(id === 'global-lb-modal') renderGlobalLeaderboard();
+            if(id === 'my-lb-modal') renderMyLeaderboard();
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function showCustomAlert(message, title, onClose = null) {
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-title').innerText = title;
+            alertCallback = onClose;
+            openModal('custom-alert-modal');
+        }
+    </script>
+</body>
+</html>
